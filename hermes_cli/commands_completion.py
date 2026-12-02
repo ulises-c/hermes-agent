@@ -34,9 +34,9 @@ def _personalities_from_cli_config() -> dict[str, Any]:
     from hermes_cli.personality import available_personalities
     try:
         from hermes_cli.config import get_config_path
-        from hermes_cli.config_backend import config_version
+        from hermes_cli.config_backend import config_cache_version
         cfg_path = get_config_path()
-        sig = (str(cfg_path), *config_version(cfg_path))
+        sig = (str(cfg_path), *config_cache_version(cfg_path))
     except Exception:
         sig = (None, None, None, None, None)
     if _personalities_memo is None or _personalities_memo[0] != sig:
@@ -123,8 +123,7 @@ def _tools_completions(sub_text: str, sub_lower: str):
         return
     already = set(completed[1:])
     from hermes_cli.config import load_config_readonly
-    from hermes_cli.tools_config import (
-        CONFIGURABLE_TOOLSETS, _get_platform_tools, _get_plugin_toolset_keys)
+    from tools.toolsets import CONFIGURABLE_TOOLSETS, _get_platform_tools, _get_plugin_toolset_keys
     # Readonly loader: per keystroke and never mutates, so skip load_config()'s deepcopy.
     # Read-only path: the completer only inspects the config (toolset enable state + MCP server names) — it
     # never mutates it. Use the readonly loader so the per-keystroke completion doesn't pay the defensive
